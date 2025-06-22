@@ -31,6 +31,7 @@ class ListCategoryTimeStatisticSchema(BaseModel):
 class StatisticFilterSchema(BaseModel):
     time_from: int | SkipJsonSchema[None] = None
     time_to: int | SkipJsonSchema[None] = None
+    category_uuid_list: list[str] | SkipJsonSchema[None] = None
 
     def to_obj(self) -> StatisticFilterDTO:
         return StatisticFilterDTO(**self.model_dump(exclude_unset=True))
