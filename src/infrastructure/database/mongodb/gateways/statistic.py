@@ -29,9 +29,14 @@ class StatisticGatewayMongo(GatewayMongoBase, StatisticGateway):
         self, user: UserEntity, fltr: StatisticFilterDTO
     ) -> ListCategoryTimeStatisticDTO:
         result = ListCategoryTimeStatisticDTO(user_uuid=user.uuid, category_list=[])
+
+        request_fltr = {"$match": {"user_uuid": user.uuid, "active": True}}
+        if isinstance(fltr.category_uuid_list, list):
+            request_fltr["$match"]["category_uuid"] = {"$in": fltr.category_uuid_list}
+
         user_category_query = self.category_collection.aggregate(
             [
-                {"$match": {"user_uuid": user.uuid, "active": True}},
+                request_fltr,
                 {"$project": {"uuid": 1, "_id": 0}},
             ]
         )

@@ -23,3 +23,4 @@ class ListCategoryTimeStatisticDTO:
 class StatisticFilterDTO(FltrDTO):
     time_from: int | UnsetType = UNSET
     time_to: int | UnsetType = UNSET
+    category_uuid_list: list[str] | UnsetType = UNSET
