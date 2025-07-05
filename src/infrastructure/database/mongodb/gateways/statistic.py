@@ -32,8 +32,7 @@ class StatisticGatewayMongo(GatewayMongoBase, StatisticGateway):
 
         request_fltr = {"$match": {"user_uuid": user.uuid, "active": True}}
         if isinstance(fltr.category_uuid_list, list):
-            request_fltr["$match"]["category_uuid"] = {"$in": fltr.category_uuid_list}
-
+            request_fltr["$match"]["uuid"] = {"$in": fltr.category_uuid_list}
         user_category_query = self.category_collection.aggregate(
             [
                 request_fltr,

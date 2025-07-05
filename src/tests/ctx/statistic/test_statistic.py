@@ -1,6 +1,5 @@
 import pytest
 
-from src.domain.common.exception.base import EntityNotFound
 from src.domain.ctx.statistic.dto import StatisticFilterDTO
 from src.domain.ctx.statistic.interface.gateway import StatisticGateway
 from src.domain.ctx.user.entity import UserEntity
@@ -228,3 +227,42 @@ async def test_get_category_statistic_categories_time_total_0(
     # Assert
     assert res.user_uuid == fx_user.uuid
     assert sum([row.time_percent for row in res.category_list]) == 0.0
+
+
+async def _arrange_category_uuid_list_not_empty(dl: Dataloader, user: UserEntity) -> tuple[StatisticFilterDTO, list]:
+    _ = await dl.category_loader.create(user_uuid=user.uuid)
+    category_2 = await dl.category_loader.create(user_uuid=user.uuid)
+
+    fltr = StatisticFilterDTO(category_uuid_list=[category_2.uuid])
+    category_in_fltr = [category_2.uuid]
+
+    return fltr, category_in_fltr
+
+
+async def _arrange_category_uuid_list_empty(dl: Dataloader, user: UserEntity) -> tuple[StatisticFilterDTO, list]:
+    category_1 = await dl.category_loader.create(user_uuid=user.uuid)
+    category_2 = await dl.category_loader.create(user_uuid=user.uuid)
+
+    fltr = StatisticFilterDTO()
+    return fltr, [category_1.uuid, category_2.uuid]
+
+
+# pytest src/tests/ctx/statistic/test_statistic.py::test_get_category_statistic_category_uuid_list -v -s
+@pytest.mark.parametrize(
+    "_arrange_fltr_data", [_arrange_category_uuid_list_not_empty, _arrange_category_uuid_list_empty]
+)
+async def test_get_category_statistic_category_uuid_list(
+    dl: Dataloader, fx_user: UserEntity, statistic_gateway: StatisticGateway, _arrange_fltr_data
+):
+    print()
+    # Arrange
+    fltr, arrange_category_list = await _arrange_fltr_data(dl=dl, user=fx_user)
+
+    # Act
+    res = await statistic_gateway.get_categories_statistic(user=fx_user, fltr=fltr)
+
+    res_uuid_list = [i.category_uuid for i in res.category_list]
+
+    # Assert
+    assert res.user_uuid == fx_user.uuid
+    assert len(res.category_list) == len(arrange_category_list)
